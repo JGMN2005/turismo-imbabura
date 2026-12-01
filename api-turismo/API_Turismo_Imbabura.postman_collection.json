@@ -1,0 +1,206 @@
+{
+  "info": {
+    "_postman_id": "b6a7c8d9-e0f1-4234-8567-9876543210ab",
+    "name": "API Turismo Imbabura",
+    "description": "Colección de pruebas para el proyecto académico API Turismo Imbabura (8 casos de prueba).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET /tours (esperado 200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/tours",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. GET /tours?buscar=Otavalo (esperado 200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/tours?buscar=Otavalo",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours"
+          ],
+          "query": [
+            {
+              "key": "buscar",
+              "value": "Otavalo"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. GET /tours/1 (esperado 200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/tours/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. GET /tours/999 (esperado 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/tours/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours",
+            "999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. POST /tours válido (esperado 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Tren de la Libertad Ibarra - Salinas\",\n  \"canton\": \"Ibarra\",\n  \"tipo\": \"montana\",\n  \"precio\": 28.50,\n  \"cupos\": 20,\n  \"descripcion\": \"Viaje turístico hacia la parroquia afroecuatoriana de Salinas de Ibarra, atravesando túneles, puentes y disfrutando de presentaciones de bomba del Chota.\",\n  \"imagen_url\": \"https://images.unsplash.com/photo-1515165562839-978bbcf18277?auto=format&fit=crop&w=800&q=80\",\n  \"imagen_alt\": \"Locomotora turística cruzando un puente entre montañas andinas en Ibarra\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/tours",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. POST /tours con datos vacíos (esperado 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"canton\": \"\",\n  \"precio\": -10\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/tours",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. POST /reservas válido (esperado 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tour_id\": 1,\n  \"nombre\": \"Carlos Andrade\",\n  \"correo\": \"carlos.andrade@universidad.edu.ec\",\n  \"fecha\": \"2027-06-15\",\n  \"personas\": 2\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/reservas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "reservas"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. POST /reservas con 999 personas (esperado 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tour_id\": 1,\n  \"nombre\": \"María Gómez\",\n  \"correo\": \"maria.gomez@universidad.edu.ec\",\n  \"fecha\": \"2027-06-20\",\n  \"personas\": 999\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/reservas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "reservas"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

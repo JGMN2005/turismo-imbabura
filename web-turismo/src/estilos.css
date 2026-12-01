@@ -1,0 +1,54 @@
+/* Ajustes mínimos sobre Bootstrap: contraste suficiente (WCAG AA) y foco visible. */
+
+:root {
+  --bs-link-color: #0a58ca;
+  --bs-link-color-rgb: 10, 88, 202;
+  --bs-link-hover-color: #084298;
+  --bs-link-hover-color-rgb: 8, 66, 152;
+}
+
+/* Botón principal un poco más oscuro que el de Bootstrap para mejor contraste */
+.btn-primary {
+  --bs-btn-bg: #0a58ca;
+  --bs-btn-border-color: #0a58ca;
+  --bs-btn-hover-bg: #084298;
+  --bs-btn-hover-border-color: #084298;
+  --bs-btn-active-bg: #073984;
+  --bs-btn-active-border-color: #073984;
+  --bs-btn-disabled-bg: #0a58ca;
+  --bs-btn-disabled-border-color: #0a58ca;
+}
+
+/* Menú: color de enlace y fondo de la página activa */
+.nav-pills {
+  --bs-nav-link-color: #0a58ca;
+  --bs-nav-link-hover-color: #084298;
+  --bs-nav-pills-link-active-bg: #0a58ca;
+}
+
+/* Foco siempre visible al navegar con Tab */
+:focus-visible {
+  outline: 3px solid #0a58ca;
+  outline-offset: 2px;
+}
+
+.tarjeta-imagen {
+  height: 200px;
+  object-fit: cover;
+}
+
+.detalle-imagen {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+/* Botón con borde: mismo azul oscuro para que el texto tenga buen contraste */
+.btn-outline-primary {
+  --bs-btn-color: #0a58ca;
+  --bs-btn-border-color: #0a58ca;
+  --bs-btn-hover-bg: #0a58ca;
+  --bs-btn-hover-border-color: #0a58ca;
+  --bs-btn-active-bg: #0a58ca;
+  --bs-btn-active-border-color: #0a58ca;
+}
