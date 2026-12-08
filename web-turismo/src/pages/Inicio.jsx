@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 
 // Página de inicio: presentación de la agencia y accesos rápidos.
 function Inicio() {
+  const { esAdmin } = useAuth(); // el botón "Registrar tour" es solo para el personal (admin)
+
   return (
     <>
       <section className="p-4 p-md-5 mb-4 bg-light rounded-3">
@@ -15,9 +18,11 @@ function Inicio() {
           <Link to="/tours" className="btn btn-primary btn-lg">
             Ver tours
           </Link>
-          <Link to="/nuevo" className="btn btn-outline-primary btn-lg">
-            Registrar tour
-          </Link>
+          {esAdmin && (
+            <Link to="/nuevo" className="btn btn-outline-primary btn-lg">
+              Registrar tour
+            </Link>
+          )}
         </div>
       </section>
 

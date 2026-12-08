@@ -1,6 +1,7 @@
 import { useState } from "react";
 import AlertaMensaje from "../components/AlertaMensaje.jsx";
 import CampoFormulario from "../components/CampoFormulario.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
 import { API_URL, MENSAJE_SERVIDOR_APAGADO, TIPOS, leerErrorApi } from "../utilidades.js";
 
 // Formulario vacío: se usa al inicio y para limpiar después de registrar
@@ -16,6 +17,7 @@ const formularioVacio = {
 };
 
 function NuevoTour() {
+  const { fetchAuth } = useAuth(); // fetch que envía el token de la sesión
   const [datos, setDatos] = useState(formularioVacio);
   const [errores, setErrores] = useState({});
   const [mensaje, setMensaje] = useState(null);
@@ -67,7 +69,7 @@ function NuevoTour() {
 
     setEnviando(true);
     try {
-      const respuesta = await fetch(API_URL + "/tours", {
+      const respuesta = await fetchAuth(API_URL + "/tours", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

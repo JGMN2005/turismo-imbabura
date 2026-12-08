@@ -3,3 +3,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Archivos generados por Claude (zip, informes)
+Claude outputs/

@@ -2,10 +2,344 @@
   "info": {
     "_postman_id": "b6a7c8d9-e0f1-4234-8567-9876543210ab",
     "name": "API Turismo Imbabura",
-    "description": "Colección de pruebas para el proyecto académico API Turismo Imbabura (8 casos de prueba).",
+    "description": "Colección de pruebas para el proyecto académico API Turismo Imbabura (8 casos originales + 8 de autenticación + 6 de días ocupados, reservas y stock). Ejecuta primero las pruebas A1 a A4; las pruebas 5 a 14 usan los tokens que ellas guardan. Antes, crea el admin con 'node scripts/crear-admin.js' y escribe sus datos en las variables admin_correo y admin_password de la colección.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "A1. POST /auth/registro turista (esperado 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/auth/registro",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "auth",
+            "registro"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Turista de Prueba\",\n  \"correo\": \"{{correo_turista}}\",\n  \"password\": \"clave12345\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// un correo distinto en cada corrida, compartido con A2",
+              "pm.collectionVariables.set('correo_turista', 'turista-' + Date.now() + '@correo.com');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const r = pm.response.json();",
+              "pm.test('Devuelve un token', () => pm.expect(r.token).to.be.a('string'));",
+              "pm.collectionVariables.set('token_turista', r.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A2. POST /auth/login turista (esperado 200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{correo_turista}}\",\n  \"password\": \"clave12345\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A3. POST /auth/login con contraseña incorrecta (esperado 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@agencia.com\",\n  \"password\": \"contraseña-incorrecta\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A4. POST /auth/login admin (esperado 200) - antes crea el admin con: node scripts/crear-admin.js",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{admin_correo}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test('Devuelve un token', () => pm.expect(r.token).to.be.a('string'));",
+              "pm.collectionVariables.set('token_admin', r.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A5. POST /tours sin token (esperado 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/tours",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Sin token\",\n  \"canton\": \"Ibarra\",\n  \"tipo\": \"lago\",\n  \"precio\": 10,\n  \"cupos\": 5,\n  \"descripcion\": \"x\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A6. POST /tours con token de turista (esperado 403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_turista}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/tours",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Turista\",\n  \"canton\": \"Ibarra\",\n  \"tipo\": \"lago\",\n  \"precio\": 10,\n  \"cupos\": 5,\n  \"descripcion\": \"x\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A7. GET /auth/registros con token admin (esperado 200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/auth/registros?limite=20",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "auth",
+            "registros"
+          ],
+          "query": [
+            {
+              "key": "limite",
+              "value": "20"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A8. GET /auth/registros con token de turista (esperado 403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_turista}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/auth/registros?limite=20",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "auth",
+            "registros"
+          ],
+          "query": [
+            {
+              "key": "limite",
+              "value": "20"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "1. GET /tours (esperado 200)",
       "request": {
@@ -98,6 +432,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
           }
         ],
         "body": {
@@ -126,6 +464,10 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
           }
         ],
         "body": {
@@ -147,18 +489,22 @@
       "response": []
     },
     {
-      "name": "7. POST /reservas válido (esperado 201)",
+      "name": "7. POST /reservas válido (esperado 201, el día queda ocupado)",
       "request": {
         "method": "POST",
         "header": [
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_turista}}"
           }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"tour_id\": 1,\n  \"nombre\": \"Carlos Andrade\",\n  \"correo\": \"carlos.andrade@universidad.edu.ec\",\n  \"fecha\": \"2027-06-15\",\n  \"personas\": 2\n}"
+          "raw": "{\n  \"tour_id\": 1,\n  \"nombre\": \"Carlos Andrade\",\n  \"correo\": \"carlos.andrade@universidad.edu.ec\",\n  \"fecha\": \"{{fecha_reserva}}\",\n  \"personas\": 2\n}"
         },
         "url": {
           "raw": "http://localhost:3000/reservas",
@@ -172,7 +518,20 @@
           ]
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// una fecha al azar en los próximos 2 años, para no chocar con días ya reservados",
+              "const d = new Date(Date.now() + (30 + Math.floor(Math.random() * 700)) * 86400000);",
+              "pm.collectionVariables.set('fecha_reserva', d.toISOString().slice(0, 10));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "8. POST /reservas con 999 personas (esperado 400)",
@@ -182,11 +541,15 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_turista}}"
           }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"tour_id\": 1,\n  \"nombre\": \"María Gómez\",\n  \"correo\": \"maria.gomez@universidad.edu.ec\",\n  \"fecha\": \"2027-06-20\",\n  \"personas\": 999\n}"
+          "raw": "{\n  \"tour_id\": 1,\n  \"nombre\": \"María Gómez\",\n  \"correo\": \"maria.gomez@universidad.edu.ec\",\n  \"fecha\": \"{{fecha_otro}}\",\n  \"personas\": 999\n}"
         },
         "url": {
           "raw": "http://localhost:3000/reservas",
@@ -200,7 +563,431 @@
           ]
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// una fecha al azar en los próximos 2 años, para no chocar con días ya reservados",
+              "const d = new Date(Date.now() + (30 + Math.floor(Math.random() * 700)) * 86400000);",
+              "pm.collectionVariables.set('fecha_otro', d.toISOString().slice(0, 10));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. POST /reservas el mismo día del tour (esperado 409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_turista}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/reservas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "reservas"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tour_id\": 1,\n  \"nombre\": \"Carlos Andrade\",\n  \"correo\": \"carlos@correo.com\",\n  \"fecha\": \"{{fecha_reserva}}\",\n  \"personas\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 Conflict (día ocupado)', () => pm.response.to.have.status(409));",
+              "pm.test('codigo DIA_OCUPADO', () => pm.expect(pm.response.json().codigo).to.eql('DIA_OCUPADO'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. GET /tours/1/fechas-ocupadas (esperado 200, público)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/tours/1/fechas-ocupadas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours",
+            "1",
+            "fechas-ocupadas"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('incluye el día reservado en la prueba 7', () => pm.expect(pm.response.json()).to.include(pm.collectionVariables.get('fecha_reserva')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. GET /reservas con token admin (esperado 200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/reservas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "reservas"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('es un arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. GET /reservas con token de turista (esperado 403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_turista}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/reservas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "reservas"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. GET /stock con token admin (esperado 200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/stock",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "stock"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('cada fila trae cupos_disponibles', () => pm.response.json().forEach((f) => pm.expect(f).to.have.property('cupos_disponibles')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. GET /stock sin token (esperado 401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/stock",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "stock"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. PATCH /tours/1/cupos con token admin (esperado 200, suma 2 cupos)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cantidad\": 2\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/tours/1/cupos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours",
+            "1",
+            "cupos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('devuelve los cupos agregados y los disponibles', () => { const d = pm.response.json(); pm.expect(d.cupos_agregados).to.eql(2); pm.expect(d.cupos_disponibles).to.be.a('number'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. PATCH /tours/1/cupos con cantidad 0 (esperado 400)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cantidad\": 0\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/tours/1/cupos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours",
+            "1",
+            "cupos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. PATCH /tours/1/cupos con token de turista (esperado 403)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_turista}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cantidad\": 2\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/tours/1/cupos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours",
+            "1",
+            "cupos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. PATCH /tours/1/cupos sin token (esperado 401)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cantidad\": 2\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/tours/1/cupos",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "tours",
+            "1",
+            "cupos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "admin_correo",
+      "value": "admin@agencia.com"
+    },
+    {
+      "key": "admin_password",
+      "value": "CAMBIA-ESTA-CONTRASEÑA"
+    },
+    {
+      "key": "token_turista",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "correo_turista",
+      "value": ""
+    },
+    {
+      "key": "fecha_reserva",
+      "value": ""
+    },
+    {
+      "key": "fecha_otro",
+      "value": ""
     }
   ]
 }

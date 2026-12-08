@@ -2,26 +2,38 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import AlertaMensaje from "../components/AlertaMensaje.jsx";
 import CampoFormulario from "../components/CampoFormulario.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
 import {
   API_URL,
   MENSAJE_SERVIDOR_APAGADO,
   fechaHoy,
   correoValido,
+  fechaLegible,
   leerErrorApi,
   textoCupos,
 } from "../utilidades.js";
 
-// Formulario vacío: se usa al inicio y para limpiar después de reservar
-const formularioVacio = { nombre: "", correo: "", fecha: "", personas: "" };
+// Formulario inicial: se usa al inicio y para limpiar después de reservar.
+// Con la sesión iniciada, el nombre y el correo ya vienen llenos.
+function formularioInicial(usuario) {
+  return {
+    nombre: usuario ? usuario.nombre : "",
+    correo: usuario ? usuario.correo : "",
+    fecha: "",
+    personas: "",
+  };
+}
 
 function Reserva() {
   const { id } = useParams();
+  const { usuario, fetchAuth } = useAuth(); // fetchAuth envía el token de la sesión
 
   const [tour, setTour] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState("");
+  const [fechasOcupadas, setFechasOcupadas] = useState([]); // días en que este tour ya está reservado (AAAA-MM-DD)
 
-  const [datos, setDatos] = useState(formularioVacio); // valores del formulario
+  const [datos, setDatos] = useState(() => formularioInicial(usuario)); // valores del formulario
   const [errores, setErrores] = useState({}); // errores por campo
   const [mensaje, setMensaje] = useState(null); // { tipo, texto } o null
   const [enviando, setEnviando] = useState(false);
@@ -39,6 +51,9 @@ function Reserva() {
           setErrorCarga("El servidor no pudo entregar el tour. Inténtalo más tarde.");
         } else {
           setTour(await respuesta.json());
+          // Días en que el tour ya está reservado (si falla, igual el backend lo revisa al reservar)
+          const respuestaFechas = await fetch(API_URL + "/tours/" + id + "/fechas-ocupadas");
+          setFechasOcupadas(respuestaFechas.ok ? await respuestaFechas.json() : []);
         }
       } catch {
         setErrorCarga(MENSAJE_SERVIDOR_APAGADO);
@@ -72,6 +87,8 @@ function Reserva() {
       nuevos.fecha = "Elige la fecha del tour.";
     } else if (datos.fecha < fechaHoy()) {
       nuevos.fecha = "La fecha no puede ser anterior a hoy.";
+    } else if (fechasOcupadas.includes(datos.fecha)) {
+      nuevos.fecha = "Ese día ya está reservado para este tour. Elige otra fecha.";
     }
 
     if (datos.personas === "") {
@@ -98,7 +115,7 @@ function Reserva() {
 
     setEnviando(true);
     try {
-      const respuesta = await fetch(API_URL + "/reservas", {
+      const respuesta = await fetchAuth(API_URL + "/reservas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -123,11 +140,15 @@ function Reserva() {
             "¡Reserva confirmada, " + datos.nombre.trim() + "! Total a pagar: $" + total + ".",
         });
         setTour({ ...tour, cupos: Number(tour.cupos) - personas }); // actualiza los cupos en pantalla
-        setDatos(formularioVacio); // limpia el formulario
+        setFechasOcupadas([...fechasOcupadas, datos.fecha].sort()); // el día reservado queda ocupado
+        setDatos(formularioInicial(usuario)); // limpia el formulario
         setErrores({});
       } else {
         const texto = await leerErrorApi(respuesta, "No se pudo registrar la reserva.");
         setMensaje({ tipo: "danger", texto: texto });
+        if (respuesta.status === 409 && !fechasOcupadas.includes(datos.fecha)) {
+          setFechasOcupadas([...fechasOcupadas, datos.fecha].sort()); // alguien acaba de reservar ese día
+        }
       }
     } catch {
       setMensaje({ tipo: "danger", texto: MENSAJE_SERVIDOR_APAGADO });
@@ -162,6 +183,12 @@ function Reserva() {
       <p>
         Precio por persona: <strong>${tour.precio}</strong> · {textoCupos(tour.cupos)}
       </p>
+
+      {fechasOcupadas.length > 0 && (
+        <p>
+          <strong>Días ocupados:</strong> {fechasOcupadas.map(fechaLegible).join(", ")}. Elige otra fecha.
+        </p>
+      )}
 
       {mensaje && <AlertaMensaje tipo={mensaje.tipo} texto={mensaje.texto} />}
 

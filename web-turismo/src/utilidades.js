@@ -35,6 +35,12 @@ export function fechaHoy() {
   return new Date().toLocaleDateString("en-CA");
 }
 
+// Convierte "2026-12-10" en "10/12/2026" para mostrarlo en pantalla
+export function fechaLegible(iso) {
+  const [anio, mes, dia] = String(iso).split("-");
+  return dia + "/" + mes + "/" + anio;
+}
+
 // Revisa que el correo tenga la forma algo@dominio.ext
 export function correoValido(correo) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
